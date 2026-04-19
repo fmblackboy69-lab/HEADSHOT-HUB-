@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Headshot Hub - Free Fire Tournament</title>
+    
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f0f23 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 10px;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(250, 204, 21, 0.08) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+        .bg-animation::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite reverse;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            50% { transform: translate(-5%, -5%) scale(1.1); opacity: 0.8; }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(250, 204, 21, 0.3);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(250, 204, 21, 0.2);
+            transition: all 0.3s ease;
+        }
+        .navbar.scrolled {
+            padding: 12px 60px;
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .logo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .logo-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+        .logo-sub {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            letter-spacing: 2px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 35px;
+        }
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+            font-size: 1rem;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #facc15;
+        }
+        .menu-btn {
+            display: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #facc15;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 140px 20px 100px;
+            position: relative;
+        }
+        .hero-content {
+            max-width: 950px;
+            z-index: 2;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(250, 204, 21, 0.15);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            backdrop-filter: blur(5px);
+        }
+        .hero-badge i {
+            color: #facc15;
+            margin-right: 8px;
+        }
+        .hero h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, #facc15, #f59e0b, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            margin-bottom: 35px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            color: #0a0a0a;
+            box-shadow: 0 5px 20px rgba(250, 204, 21, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(250, 204, 21, 0.5);
+        }
+        .btn-telegram {
+            background: linear-gradient(135deg, #0088cc, #006699);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(0, 136, 204, 0.3);
+        }
+        .btn-telegram:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 136, 204, 0.5);
+        }
+        .btn-download {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(250, 204, 21, 0.5);
+            color: #fff;
+        }
+        .btn-outline:hover {
+            background: rgba(250, 204, 21, 0.1);
+            border-color: #facc15;
+        }
+        .btn-large {
+            padding: 16px 45px;
+            font-size: 1.1rem;
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 60px 60px;
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(250, 204, 21, 0.1);
+            border-bottom: 1px solid rgba(250, 204, 21, 0.1);
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #facc15;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Features Section */
+        .section {
+            padding: 80px 0;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-family: 'Orbitron', monospace;
+        }
+        .section-title span {
+            color: #facc15;
+        }
+        .section-subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 50px;
+            font-size: 1.1rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .feature-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(250, 204, 21, 0.15);
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(250, 204, 21, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(245, 158, 11, 0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: #facc15;
+        }
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+        .feature-card p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* Tournaments Section */
+        .tournaments-showcase {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6));
+            border-radius: 30px;
+            padding: 50px;
+            margin-top: 40px;
+        }
+        .tournament-highlight {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+        .tournament-info {
+            flex: 1;
+        }
+        .tournament-badge {
+            background: rgba(250, 204, 21, 0.15);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+        .tournament-info h3 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+        .prize-pool {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #facc15;
+            margin: 20px 0;
+        }
+        .prize-pool small {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        .tournament-details {
+            display: flex;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail i {
+            color: #facc15;
+            font-size: 1.2rem;
+        }
+        .tournament-image {
+            flex: 1;
+            text-align: center;
+        }
+        .tournament-image img {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* How It Works */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 40px;
+        }
+        .step {
+            text-align: center;
+        }
+        .step-number {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0a0a0a;
+            margin: 0 auto 20px;
+        }
+        .step h4 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .step p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.1), rgba(245, 158, 11, 0.05));
+            border-radius: 30px;
+            padding: 60px 50px;
+            text-align: center;
+        }
+        .cta-section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        .cta-section p {
+            color: #94a3b8;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 60px 60px 30px;
+            border-top: 1px solid rgba(250, 204, 21, 0.1);
+            margin-top: 60px;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+        }
+        .footer-brand .logo-img {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+        }
+        .footer-brand p {
+            color: #94a3b8;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+        .footer-links h4 {
+            margin-bottom: 20px;
+            color: #facc15;
+            font-size: 1.1rem;
+        }
+        .footer-links a {
+            display: block;
+            color: #94a3b8;
+            text-decoration: none;
+            margin-bottom: 12px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: #facc15;
+        }
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: #fff;
+            text-decoration: none;
+        }
+        .social-links a:hover {
+            background: #facc15;
+            color: #0a0a0a;
+            transform: translateY(-3px);
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 40px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .navbar {
+                padding: 15px 30px;
+            }
+            .navbar.scrolled {
+                padding: 10px 30px;
+            }
+            .container {
+                padding: 0 30px;
+            }
+            .stats {
+                padding: 40px 30px;
+                gap: 40px;
+            }
+            .steps-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: rgba(0, 0, 0, 0.95);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 30px;
+                transition: left 0.3s;
+                z-index: 999;
+            }
+            .nav-links.active {
+                left: 0;
+            }
+            .menu-btn {
+                display: block;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .section {
+                padding: 60px 0;
+            }
+            .section-title {
+                font-size: 1.8rem;
+            }
+            .container {
+                padding: 0 20px;
+            }
+            .tournaments-showcase {
+                padding: 30px;
+            }
+            .tournament-info h3 {
+                font-size: 1.5rem;
+            }
+            .prize-pool {
+                font-size: 1.8rem;
+            }
+            .footer {
+                padding: 40px 20px 30px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .hero h1 {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-animation"></div>
+<div class="particles" id="particles"></div>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+    <div class="logo">
+        <div class="logo-img">
+            <img src="https://i.imgur.com/WofjYQY.png" alt="Headshot Hub Logo" 
+                 onerror="this.onerror=null; this.src='https://placehold.co/50x50/FACC15/0A0A0A?text=HH'">
+        </div>
+        <div>
+            <div class="logo-text">HEADSHOT HUB</div>
+            <div class="logo-sub">FREE FIRE TOURNAMENT</div>
+        </div>
+    </div>
+    <div class="menu-btn" id="menuBtn">
+        <i class="fas fa-bars"></i>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <a href="#home" class="active">Home</a>
+        <a href="#features">Features</a>
+        <a href="#tournaments">Tournaments</a>
+        <a href="#howitworks">How it Works</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero">
+    <div class="hero-content" data-aos="fade-up" data-aos-duration="1000">
+        <div class="hero-badge">
+            <i class="fas fa-trophy"></i> #1 Free Fire Tournament Platform
+        </div>
+        <h1>DOMINATE THE <span>BATTLEFIELD</span></h1>
+        <p>Join the ultimate Free Fire tournament experience. Compete with the best, win massive prizes, and prove you're the true headshot master!</p>
+        <div class="hero-buttons">
+            <a href="#" class="btn btn-telegram btn-large" id="telegramJoinBtn">
+                <i class="fab fa-telegram-plane"></i> Join Telegram Channel
+            </a>
+            <a href="#" class="btn btn-download btn-large" id="apkDownloadBtn">
+                <i class="fas fa-download"></i> Download APK
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<div class="stats">
+    <div class="stat-item" data-aos="zoom-in" data-aos-delay="100">
+        <div class="stat-number">10K+</div>
+        <div class="stat-label">Active Players</div>
+    </div>
+    <div class="stat-item" data-aos="zoom-in" data-aos-delay="200">
+        <div class="stat-number">৳5L+</div>
+        <div class="stat-label">Prize Distributed</div>
+    </div>
+    <div class="stat-item" data-aos="zoom-in" data-aos-delay="300">
+        <div class="stat-number">500+</div>
+        <div class="stat-label">Tournaments</div>
+    </div>
+    <div class="stat-item" data-aos="zoom-in" data-aos-delay="400">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Support</div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section id="features" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">Why Choose <span>Headshot Hub</span>?</h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">The premier platform for competitive Free Fire gaming</p>
+        
+        <div class="features-grid">
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon"><i class="fas fa-trophy"></i></div>
+                <h3>Big Prize Pools</h3>
+                <p>Compete for massive cash prizes and exclusive in-game rewards. Weekly tournaments with guaranteed payouts.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Anti-Cheat System</h3>
+                <p>Advanced anti-cheat protection ensures fair play for everyone. Play with confidence!</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <h3>Instant Withdrawals</h3>
+                <p>Fast and secure withdrawals directly to your bKash, Nagad, or Rocket account.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="feature-icon"><i class="fas fa-users"></i></div>
+                <h3>Solo & Squad Modes</h3>
+                <p>Choose your style - Solo, Duo, or Squad tournaments. Play your way to victory!</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
+                <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Live Leaderboard</h3>
+                <p>Real-time rankings and stats. Track your progress and climb the leaderboard!</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="600">
+                <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                <h3>24/7 Support</h3>
+                <p>Dedicated support team available round the clock to assist you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tournaments Section -->
+<section id="tournaments" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">Upcoming <span>Tournaments</span></h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">Join these exciting tournaments and win big!</p>
+        
+        <div class="tournaments-showcase" data-aos="fade-up" data-aos-delay="200">
+            <div class="tournament-highlight">
+                <div class="tournament-info">
+                    <div class="tournament-badge"><i class="fas fa-calendar"></i> Starts in 2 Days</div>
+                    <h3>WEEKEND CHAMPIONSHIP</h3>
+                    <div class="prize-pool">৳2,000 <small>Prize Pool</small></div>
+                    <div class="tournament-details">
+                        <div class="detail"><i class="fas fa-users"></i> 49 Players</div>
+                        <div class="detail"><i class="fas fa-ticket-alt"></i> Entry: ৳50</div>
+                        <div class="detail"><i class="fas fa-clock"></i> 10:00 PM, Saturday</div>
+                    </div>
+                    <a href="#" class="btn btn-primary" id="registerTournamentBtn">
+                        <i class="fas fa-check-circle"></i> Register Now
+                    </a>
+                </div>
+                <div class="tournament-image">
+                    <img src="https://i.imgur.com/6k2Y147.png" alt="Tournament Banner">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section id="howitworks" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">How It <span>Works</span></h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">Get started in 3 simple steps</p>
+        
+        <div class="steps-grid">
+            <div class="step" data-aos="fade-up" data-aos-delay="100">
+                <div class="step-number">1</div>
+                <h4>Sign Up</h4>
+                <p>Create your account and verify your identity to start playing.</p>
+            </div>
+            <div class="step" data-aos="fade-up" data-aos-delay="200">
+                <div class="step-number">2</div>
+                <h4>Join Tournament</h4>
+                <p>Browse tournaments, pay entry fee, and register for your preferred match.</p>
+            </div>
+            <div class="step" data-aos="fade-up" data-aos-delay="300">
+                <div class="step-number">3</div>
+                <h4>Win & Withdraw</h4>
+                <p>Play, win matches, and withdraw your winnings instantly!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<div class="container">
+    <div class="cta-section" data-aos="fade-up">
+        <h2>Ready to Dominate?</h2>
+        <p>Join our Telegram channel for updates & download the app to start winning!</p>
+        <div class="cta-buttons">
+            <a href="#" class="btn btn-telegram btn-large" id="ctaTelegramBtn">
+                <i class="fab fa-telegram-plane"></i> Join Telegram Channel
+            </a>
+            <a href="#" class="btn btn-download btn-large" id="ctaDownloadBtn">
+                <i class="fas fa-download"></i> Download APK Now
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer id="contact" class="footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <div class="logo-img" style="margin-bottom: 15px;">
+                <img src="Gemini_Generated_Image_ncetm8ncetm8ncet.png" alt="Headshot Hub Logo" style="width:100%;height:100%;object-fit:cover;" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/60x60/FACC15/0A0A0A?text=HH'">
+            </div>
+            <div class="logo-text" style="font-size: 1.2rem;">HEADSHOT HUB</div>
+            <p>Bangladesh's #1 Free Fire Tournament Platform. Fair play, big prizes, instant payouts.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-telegram-plane"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="footer-links">
+            <h4>Quick Links</h4>
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#tournaments">Tournaments</a>
+            <a href="#">Leaderboard</a>
+        </div>
+        <div class="footer-links">
+            <h4>Support</h4>
+            <a href="#">FAQ</a>
+            <a href="#">Terms & Conditions</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Refund Policy</a>
+        </div>
+        <div class="footer-links">
+            <h4>Contact Us</h4>
+            <a href="#"><i class="fab fa-whatsapp"></i> +880 1810-508849</a>
+            <a href="#"><i class="far fa-envelope"></i> support@headshothub.com</a>
+            <a href="#" id="footerTelegramLink"><i class="fab fa-telegram-plane"></i> Telegram Channel</a>
+            <p style="color:#94a3b8; margin-top:15px;"><i class="fas fa-clock"></i> Support: 24/7</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2024 Headshot Hub - All Rights Reserved. | Free Fire Tournament Platform</p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // ==================================================
+    // CONFIGURATION - Your links are set below
+    // ==================================================
+    const TELEGRAM_URL = 'https://t.me/Headshot_hub67';
+    const APK_DOWNLOAD_URL = 'https://github.com/fmblackboy69-lab/Headshot-hub/releases/download/v1.0.0/Headshot.Hub.apk';
+    // ==================================================
+
+    // Initialize AOS
+    AOS.init({ duration: 800, once: true, offset: 100 });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+    });
+
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', function() {
+        navLinks.classList.toggle('active');
+        this.innerHTML = navLinks.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+    });
+
+    // Close mobile menu when clicking on a link
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+            navLinks.classList.remove('active');
+            menuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    // Active link highlighting on scroll
+    window.addEventListener('scroll', () => {
+        const sections = document.querySelectorAll('section[id]');
+        const scrollPos = window.scrollY + 100;
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionBottom = sectionTop + section.offsetHeight;
+            const sectionId = section.getAttribute('id');
+            const navLink = document.querySelector(`.nav-links a[href="#${sectionId}"]`);
+            if (navLink && scrollPos >= sectionTop && scrollPos < sectionBottom) {
+                document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+                navLink.classList.add('active');
+            }
+        });
+    });
+
+    // Particle generation
+    function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 5 + 2;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = Math.random() * 10 + 5 + 's';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particlesContainer.appendChild(particle);
+        }
+    }
+    createParticles();
+
+    // All Telegram buttons
+    const allTelegramBtns = document.querySelectorAll('#telegramJoinBtn, #ctaTelegramBtn, #footerTelegramLink');
+    allTelegramBtns.forEach(btn => {
+        if (btn) btn.addEventListener('click', (e) => { e.preventDefault(); window.open(TELEGRAM_URL, '_blank'); });
+    });
+
+    // All Download buttons
+    const allDownloadBtns = document.querySelectorAll('#apkDownloadBtn, #ctaDownloadBtn');
+    allDownloadBtns.forEach(btn => {
+        if (btn) btn.addEventListener('click', (e) => { e.preventDefault(); window.open(APK_DOWNLOAD_URL, '_blank'); });
+    });
+
+    // Tournament Register button
+    const registerBtn = document.getElementById('registerTournamentBtn');
+    if (registerBtn) registerBtn.addEventListener('click', (e) => { e.preventDefault(); window.open(TELEGRAM_URL, '_blank'); });
+</script>
+</body>
+</html>
